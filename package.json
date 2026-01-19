@@ -1,0 +1,32 @@
+{
+  "name": "m-checker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "download-posters": "ts-node --project tsconfig.scripts.json scripts/download-posters.ts",
+    "generate-posters-map": "ts-node --project tsconfig.scripts.json scripts/generate-posters-map.ts",
+    "find-missing-posters": "ts-node --project tsconfig.scripts.json scripts/find-missing-posters.ts",
+    "get-movie-info": "ts-node --project tsconfig.scripts.json scripts/get-movie-info.ts",
+    "retry-missing-posters": "ts-node --project tsconfig.scripts.json scripts/retry-missing-posters.ts",
+    "retry-by-title": "ts-node --project tsconfig.scripts.json scripts/retry-by-title.ts"
+  },
+  "dependencies": {
+    "csv-parser": "^3.0.0",
+    "dotenv": "^16.4.5",
+    "next": "^16.1.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sharp": "^0.33.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.3"
+  }
+}
