@@ -313,14 +313,16 @@ export default function FileUpload({ onFilesLoaded }: FileUploadProps) {
         console.warn('Не удалось загрузить карту постеров:', err)
       }
 
-      // Добавляем URL постеров к фильмам (но не фильтруем - показываем все фильмы)
+      // Добавляем URL постеров к фильмам из карты (постеры без карты будут найдены по ходу игры)
       const moviesWithPosters = Array.from(movieMap.values()).map(movie => ({
         ...movie,
-        posterUrl: postersMap[movie.key],
+        posterUrl: postersMap[movie.key] || undefined,
       }))
 
       const moviesWithPostersCount = moviesWithPosters.filter(m => m.posterUrl).length
-      console.log(`Всего фильмов в итоге: ${moviesWithPosters.length}, с постерами: ${moviesWithPostersCount}`)
+      console.log(`Всего фильмов в итоге: ${moviesWithPosters.length}`)
+      console.log(`С постерами из карты: ${moviesWithPostersCount}`)
+      console.log(`Остальные постеры будут найдены по ходу игры через TMDB API`)
       console.log(`Источник данных: ${kinoriumFile ? 'Kinorium' : 'Letterboxd'}`)
       
       if (kinoriumFile && letterboxdFile) {

@@ -18,13 +18,57 @@ export default function GameBoard({ movie, movieNumber, totalMovies, results, on
   const [showResult, setShowResult] = useState(false)
   const [guessedRating, setGuessedRating] = useState<number | null>(null)
   const [showResultsPanel, setShowResultsPanel] = useState(false)
+  const [currentPosterUrl, setCurrentPosterUrl] = useState<string | undefined>(movie.posterUrl)
+  const [isLoadingPoster, setIsLoadingPoster] = useState(false)
 
   // Сбрасываем состояние при смене фильма
   useEffect(() => {
     setRating(null)
     setShowResult(false)
     setGuessedRating(null)
+    setCurrentPosterUrl(movie.posterUrl)
+    setIsLoadingPoster(false)
   }, [movie])
+
+  // Ищем постер через API, если его нет
+  useEffect(() => {
+    if (!movie.posterUrl && !isLoadingPoster) {
+      setIsLoadingPoster(true)
+      
+      const searchPoster = async () => {
+        try {
+          const params = new URLSearchParams({
+            title: movie.title,
+          })
+          
+          if (movie.year) {
+            params.append('year', movie.year)
+          }
+          
+          if (movie.originalTitle && movie.originalTitle !== movie.title) {
+            params.append('originalTitle', movie.originalTitle)
+          }
+
+          const response = await fetch(`/api/poster?${params.toString()}`)
+          
+          if (response.ok) {
+            const data = await response.json()
+            if (data.posterUrl) {
+              setCurrentPosterUrl(data.posterUrl)
+              // Обновляем постер в объекте фильма для сохранения в результатах
+              movie.posterUrl = data.posterUrl
+            }
+          }
+        } catch (err) {
+          console.warn(`Не удалось найти постер для "${movie.title}":`, err)
+        } finally {
+          setIsLoadingPoster(false)
+        }
+      }
+
+      searchPoster()
+    }
+  }, [movie, isLoadingPoster])
 
   const handleRatingClick = (selectedRating: number) => {
     setRating(selectedRating)
@@ -138,9 +182,9 @@ export default function GameBoard({ movie, movieNumber, totalMovies, results, on
           flex: 1,
           paddingRight: '0.5rem',
         }}>
-          {movie.posterUrl ? (
+          {currentPosterUrl ? (
             <img
-              src={movie.posterUrl}
+              src={currentPosterUrl}
               alt={movie.title}
               style={{
                 width: '100%',
@@ -162,11 +206,29 @@ export default function GameBoard({ movie, movieNumber, totalMovies, results, on
               borderRadius: '12px',
               marginBottom: '1.5rem',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 1.5rem',
             }}>
-              <span style={{ color: '#95a5a6' }}>Нет постера</span>
+              {isLoadingPoster ? (
+                <>
+                  <div 
+                    className="poster-spinner"
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      border: '4px solid #bdc3c7',
+                      borderTop: '4px solid #3498db',
+                      borderRadius: '50%',
+                      marginBottom: '0.5rem',
+                    }} 
+                  />
+                  <span style={{ color: '#95a5a6', fontSize: '0.9rem' }}>Поиск постера...</span>
+                </>
+              ) : (
+                <span style={{ color: '#95a5a6' }}>Нет постера</span>
+              )}
             </div>
           )}
 
